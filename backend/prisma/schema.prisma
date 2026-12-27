@@ -1,0 +1,307 @@
+// ======================================================
+// UniServe - Smart Campus Management System
+// Database Schema
+// PostgreSQL + Prisma ORM 7.10.1
+// ======================================================
+
+// ======================================================
+// 1. GENERATOR CONFIGURATION
+// ======================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+// ======================================================
+// 2. DATABASE CONFIGURATION
+// ======================================================
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ======================================================
+// 3. DEPARTMENT MODEL
+// ======================================================
+
+model Department {
+  // Primary Key
+  departmentId Int @id @default(autoincrement())
+
+  // Department Information
+  departmentName String  @unique @db.VarChar(100)
+  location       String? @db.VarChar(150)
+
+  // Relationships
+  users         User[]
+  assets        Asset[]
+  transfersFrom AssetTransfer[] @relation("TransferFrom")
+  transfersTo   AssetTransfer[] @relation("TransferTo")
+}
+
+// ======================================================
+// 4. USER MODEL
+// ======================================================
+
+model User {
+  // Primary Key
+  userId Int @id @default(autoincrement())
+
+  // User Information
+  fullName      String  @db.VarChar(100)
+  email         String  @unique @db.VarChar(150)
+  passwordHash  String  @db.VarChar(255)
+  role          String  @db.VarChar(30)
+  contactNumber String? @db.VarChar(20)
+  isActive      Boolean @default(true)
+
+  // Foreign Key
+  departmentId Int?
+
+  // Department Relationship
+  department Department? @relation(fields: [departmentId], references: [departmentId], onDelete: SetNull)
+
+  // Booking Relationships
+  bookings         Booking[] @relation("BookingRequester")
+  approvedBookings Booking[] @relation("BookingApprover")
+
+  // Maintenance Relationships
+  reportedRequests MaintenanceRequest[] @relation("ReportedBy")
+  assignedRequests MaintenanceRequest[] @relation("AssignedTechnician")
+
+  // Notification Relationship
+  notifications Notification[]
+
+  // Announcement Relationship
+  announcements Announcement[]
+
+  // Asset Transfer Relationship
+  recordedTransfers AssetTransfer[]
+
+  // Index
+  @@index([departmentId])
+}
+
+// ======================================================
+// 5. FACILITY MODEL
+// ======================================================
+
+model Facility {
+  // Primary Key
+  facilityId Int @id @default(autoincrement())
+
+  // Facility Information
+  facilityName String  @db.VarChar(100)
+  facilityType String  @db.VarChar(50)
+  location     String  @db.VarChar(150)
+  capacity     Int
+  description  String? @db.Text
+  isAvailable  Boolean @default(true)
+
+  // Relationships
+  bookings            Booking[]
+  maintenanceRequests MaintenanceRequest[]
+}
+
+// ======================================================
+// 6. BOOKING MODEL
+// ======================================================
+
+model Booking {
+  // Primary Key
+  bookingId Int @id @default(autoincrement())
+
+  // Booking Information
+  bookingReference String @unique @db.VarChar(30)
+
+  bookingDate DateTime @db.Date
+  startTime   DateTime @db.Time(0)
+  endTime     DateTime @db.Time(0)
+
+  purpose String @db.Text
+  status  String @db.VarChar(20)
+
+  requestedAt DateTime @default(now()) @db.Timestamp(6)
+
+  // Foreign Keys
+  userId     Int
+  facilityId Int
+  approvedBy Int?
+
+  // Booking Requester
+  user User @relation("BookingRequester", fields: [userId], references: [userId], onDelete: Restrict)
+
+  // Facility
+  facility Facility @relation(fields: [facilityId], references: [facilityId], onDelete: Restrict)
+
+  // Booking Approver
+  approver User? @relation("BookingApprover", fields: [approvedBy], references: [userId], onDelete: SetNull)
+
+  // Indexes
+  @@index([userId])
+  @@index([facilityId, bookingDate])
+  @@index([status])
+}
+
+// ======================================================
+// 7. MAINTENANCE REQUEST MODEL
+// ======================================================
+
+model MaintenanceRequest {
+  // Primary Key
+  requestId Int @id @default(autoincrement())
+
+  // Request Information
+  referenceNumber String @unique @db.VarChar(30)
+
+  category    String  @db.VarChar(30)
+  description String  @db.Text
+  imagePath   String? @db.VarChar(255)
+
+  status String @db.VarChar(20)
+
+  submittedAt DateTime  @default(now()) @db.Timestamp(6)
+  completedAt DateTime? @db.Timestamp(6)
+
+  // Foreign Keys
+  reportedBy         Int
+  assignedTechnician Int?
+  facilityId         Int?
+  assetId            Int?
+
+  // User who reported the issue
+  reporter User @relation("ReportedBy", fields: [reportedBy], references: [userId], onDelete: Restrict)
+
+  // Assigned Maintenance Personnel
+  technician User? @relation("AssignedTechnician", fields: [assignedTechnician], references: [userId], onDelete: SetNull)
+
+  // Related Facility
+  facility Facility? @relation(fields: [facilityId], references: [facilityId], onDelete: SetNull)
+
+  // Related Asset
+  asset Asset? @relation(fields: [assetId], references: [assetId], onDelete: SetNull)
+
+  // Indexes
+  @@index([reportedBy])
+  @@index([assignedTechnician])
+  @@index([facilityId])
+  @@index([assetId])
+  @@index([status])
+}
+
+// ======================================================
+// 8. ASSET MODEL
+// ======================================================
+
+model Asset {
+  // Primary Key
+  assetId Int @id @default(autoincrement())
+
+  // Asset Information
+  assetName    String    @db.VarChar(100)
+  category     String    @db.VarChar(50)
+  location     String    @db.VarChar(150)
+  purchaseDate DateTime? @db.Date
+
+  condition String @db.VarChar(20)
+  status    String @db.VarChar(20)
+
+  // Foreign Key
+  departmentId Int
+
+  // Department Relationship
+  department Department @relation(fields: [departmentId], references: [departmentId], onDelete: Restrict)
+
+  // Relationships
+  transfers           AssetTransfer[]
+  maintenanceRequests MaintenanceRequest[]
+
+  // Indexes
+  @@index([departmentId])
+  @@index([status])
+}
+
+// ======================================================
+// 9. ASSET TRANSFER MODEL
+// ======================================================
+
+model AssetTransfer {
+  // Primary Key
+  transferId Int @id @default(autoincrement())
+
+  // Transfer Information
+  transferDate DateTime @default(now()) @db.Timestamp(6)
+  remarks      String?  @db.Text
+
+  // Foreign Keys
+  assetId          Int
+  fromDepartmentId Int
+  toDepartmentId   Int
+  recordedBy       Int
+
+  // Asset Relationship
+  asset Asset @relation(fields: [assetId], references: [assetId], onDelete: Restrict)
+
+  // Source Department
+  fromDepartment Department @relation("TransferFrom", fields: [fromDepartmentId], references: [departmentId], onDelete: Restrict)
+
+  // Destination Department
+  toDepartment Department @relation("TransferTo", fields: [toDepartmentId], references: [departmentId], onDelete: Restrict)
+
+  // User who recorded the transfer
+  recorder User @relation(fields: [recordedBy], references: [userId], onDelete: Restrict)
+
+  // Indexes
+  @@index([assetId])
+  @@index([fromDepartmentId])
+  @@index([toDepartmentId])
+}
+
+// ======================================================
+// 10. NOTIFICATION MODEL
+// ======================================================
+
+model Notification {
+  // Primary Key
+  notificationId Int @id @default(autoincrement())
+
+  // Notification Information
+  message          String   @db.Text
+  notificationType String   @db.VarChar(50)
+  createdAt        DateTime @default(now()) @db.Timestamp(6)
+  isRead           Boolean  @default(false)
+
+  // Foreign Key
+  userId Int
+
+  // User Relationship
+  user User @relation(fields: [userId], references: [userId], onDelete: Restrict)
+
+  // Index
+  @@index([userId, isRead])
+}
+
+// ======================================================
+// 11. ANNOUNCEMENT MODEL
+// ======================================================
+
+model Announcement {
+  // Primary Key
+  announcementId Int @id @default(autoincrement())
+
+  // Announcement Information
+  title       String    @db.VarChar(150)
+  content     String    @db.Text
+  publishedAt DateTime  @default(now()) @db.Timestamp(6)
+  expiryDate  DateTime? @db.Date
+
+  // Foreign Key
+  publishedBy Int
+
+  // User who published the announcement
+  publisher User @relation(fields: [publishedBy], references: [userId], onDelete: Restrict)
+
+  // Index
+  @@index([publishedBy])
+}
