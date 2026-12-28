@@ -1,11 +1,12 @@
 import "dotenv/config";
 import express from "express";
+import path from "path";
+
 import prisma from "./config/prisma.js";
 import authRoutes from "./routes/authRoutes.js";
 import facilityRoutes from "./routes/facilityRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
-
-
+import maintenanceRoutes from "./routes/maintenanceRoutes.js";
 
 const app = express();
 
@@ -14,6 +15,12 @@ const PORT = process.env.PORT;
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+//static files for maintenance images
+app.use(
+    "/uploads",
+    express.static(path.resolve("uploads"))
+);
 
 // Welcome route
 app.get("/", (req, res) => {
@@ -52,6 +59,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/facilities", facilityRoutes);
 // Booking routes
 app.use("/api/bookings", bookingRoutes);
+// Maintenance routes
+app.use("/api/maintenance", maintenanceRoutes);
 
 // Start server
 const server = app.listen(PORT, () => {
