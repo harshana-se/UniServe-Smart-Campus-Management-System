@@ -3,6 +3,8 @@ import express from "express";
 import prisma from "./config/prisma.js";
 import authRoutes from "./routes/authRoutes.js";
 import facilityRoutes from "./routes/facilityRoutes.js";
+import bookingRoutes from "./routes/bookingRoutes.js";
+
 
 
 const app = express();
@@ -48,6 +50,8 @@ app.get("/api/health", async (req, res) => {
 app.use("/api/auth", authRoutes);
 // Facility routes
 app.use("/api/facilities", facilityRoutes);
+// Booking routes
+app.use("/api/bookings", bookingRoutes);
 
 // Start server
 const server = app.listen(PORT, () => {
