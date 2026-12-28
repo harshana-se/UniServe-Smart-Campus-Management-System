@@ -1,12 +1,13 @@
 import "dotenv/config";
 import express from "express";
-
 import prisma from "./config/prisma.js";
 import authRoutes from "./routes/authRoutes.js";
+import facilityRoutes from "./routes/facilityRoutes.js";
+
 
 const app = express();
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT;
 
 // Middleware
 app.use(express.json());
@@ -45,6 +46,8 @@ app.get("/api/health", async (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+// Facility routes
+app.use("/api/facilities", facilityRoutes);
 
 // Start server
 const server = app.listen(PORT, () => {
