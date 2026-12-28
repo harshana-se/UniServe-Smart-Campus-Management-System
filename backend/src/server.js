@@ -1,0 +1,69 @@
+import "dotenv/config";
+import express from "express";
+
+import prisma from "./config/prisma.js";
+import authRoutes from "./routes/authRoutes.js";
+
+const app = express();
+
+const PORT = process.env.PORT || 5000;
+
+// Middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Welcome route
+app.get("/", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "Welcome to UniServe Smart Campus Management System API"
+    });
+});
+
+// Health check
+app.get("/api/health", async (req, res) => {
+    try {
+        await prisma.$queryRaw`SELECT 1`;
+
+        res.status(200).json({
+            success: true,
+            message: "UniServe Backend is running",
+            database: "Connected",
+            timestamp: new Date()
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: "Database connection failed",
+            database: "Disconnected"
+        });
+    }
+});
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// Start server
+const server = app.listen(PORT, () => {
+    console.log("--------------------------------------");
+    console.log("UniServe Backend Server Started");
+    console.log(`Server URL: http://localhost:${PORT}`);
+    console.log("--------------------------------------");
+});
+
+// Graceful shutdown
+const shutdown = async () => {
+    console.log("Shutting down server...");
+
+    server.close(async () => {
+        await prisma.$disconnect();
+        console.log("Database disconnected.");
+        process.exit(0);
+    });
+};
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
