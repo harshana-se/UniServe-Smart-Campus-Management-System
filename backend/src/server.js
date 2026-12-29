@@ -7,6 +7,8 @@ import authRoutes from "./routes/authRoutes.js";
 import facilityRoutes from "./routes/facilityRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import maintenanceRoutes from "./routes/maintenanceRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+
 
 const app = express();
 
@@ -55,12 +57,19 @@ app.get("/api/health", async (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+
+// User Management routes
+app.use("/api/users", userRoutes);
+
 // Facility routes
 app.use("/api/facilities", facilityRoutes);
+
 // Booking routes
 app.use("/api/bookings", bookingRoutes);
+
 // Maintenance routes
 app.use("/api/maintenance", maintenanceRoutes);
+
 
 // Start server
 const server = app.listen(PORT, () => {
