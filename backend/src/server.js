@@ -3,16 +3,19 @@ import express from "express";
 import path from "path";
 
 import prisma from "./config/prisma.js";
+import { validateEnvironment } from "./config/validateEnv.js";
 import authRoutes from "./routes/authRoutes.js";
 import facilityRoutes from "./routes/facilityRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import maintenanceRoutes from "./routes/maintenanceRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import assetRoutes from "./routes/assetRoutes.js";
 
+
+validateEnvironment();
 
 const app = express();
-
-const PORT = process.env.PORT;
+const PORT = Number(process.env.PORT);
 
 // Middleware
 app.use(express.json());
@@ -69,6 +72,9 @@ app.use("/api/bookings", bookingRoutes);
 
 // Maintenance routes
 app.use("/api/maintenance", maintenanceRoutes);
+
+// Asset and inventory management routes
+app.use("/api/assets", assetRoutes);
 
 
 // Start server
