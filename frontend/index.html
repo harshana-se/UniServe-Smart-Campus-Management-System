@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#123b78" />
+    <title>UniServe - Sign in</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- Login screen; public registration intentionally creates STUDENT accounts only. -->
+    <main class="auth-screen">
+      <section class="auth-brand">
+        <div class="brand-lockup">
+          <img src="assets/logo.svg" alt="UniServe" class="brand-logo" />
+          <div>
+            <h1>UniServe</h1>
+            <p>Smart Campus Control Center</p>
+          </div>
+        </div>
+        <div class="auth-headline">
+          <h2>Centralized operations<br />for modern universities.</h2>
+          <p>
+            Manage facilities, maintenance, assets and campus information from
+            one secure platform.
+          </p>
+        </div>
+        <div class="auth-feature-list">
+          <div>
+            <span>01</span>
+            <p>Facility &amp; Room Booking</p>
+          </div>
+          <div>
+            <span>02</span>
+            <p>Maintenance Management</p>
+          </div>
+          <div>
+            <span>03</span>
+            <p>Asset &amp; Inventory Control</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <h2 id="auth-title">Welcome back</h2>
+        <p id="auth-subtitle">Sign in to manage campus operations</p>
+        <form id="auth-form">
+          <label id="name-field" class="hidden"
+            >Full name
+            <input id="fullName" type="text" autocomplete="name" />
+          </label>
+          <label
+            >Email address
+            <input id="email" type="email" autocomplete="email" required />
+          </label>
+          <label
+            >Password
+            <input
+              id="password"
+              type="password"
+              autocomplete="current-password"
+              minlength="8"
+              required
+            />
+          </label>
+          <label id="contact-field" class="hidden"
+            >Contact number
+            <input id="contactNumber" type="tel" />
+          </label>
+          <p id="auth-error" class="form-error" role="alert"></p>
+          <button id="auth-submit" class="primary-btn" type="submit">
+            Sign in
+          </button>
+        </form>
+        <button id="auth-mode" class="text-btn" type="button">
+          Create a student account
+        </button>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+  </body>
+</html>

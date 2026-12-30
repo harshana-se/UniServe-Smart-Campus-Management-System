@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>UniServe - Reports</title>
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-brand">
+          <img
+            src="../assets/logo.svg"
+            alt=""
+            class="brand-mark small"
+          /><strong>UniServe</strong>
+        </div>
+        <nav id="main-nav"></nav>
+        <button id="logout-btn" class="logout-btn" type="button">
+          Sign out
+        </button>
+      </aside>
+      <section class="workspace">
+        <header class="topbar">
+          <button id="menu-btn" class="menu-btn" type="button">☰</button>
+          <div class="topbar-title">Reports &amp; Analytics</div>
+          <button id="notification-btn" class="icon-btn" type="button">
+            <img src="../assets/icons/bell.svg" alt="" />
+            <span id="notification-count"></span>
+          </button>
+          <div class="profile-chip">
+            <div id="avatar">U</div>
+            <span id="profile-name">User</span>
+          </div>
+        </header>
+        <main id="page-content" class="page-content"></main>
+      </section>
+    </div>
+    <div id="toast" class="toast hidden"></div>
+    <script src="../js/api.js"></script>
+    <script src="../js/app-shell.js"></script>
+    <script src="../js/reports.js"></script>
+  </body>
+</html>
