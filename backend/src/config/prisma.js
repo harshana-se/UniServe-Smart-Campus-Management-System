@@ -2,7 +2,7 @@
 import "dotenv/config";
 
 // Import Prisma Client
-import { PrismaClient } from "../../generated/prisma/client";
+import { PrismaClient } from "../../generated/prisma/client.js";
 
 // Import PostgreSQL adapter
 import { PrismaPg } from "@prisma/adapter-pg";
