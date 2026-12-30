@@ -62,7 +62,8 @@ export const validateCreateAsset = (req, res, next) => {
 };
 
 export const validateUpdateAsset = (req, res, next) => {
-    const allowed = ["assetName", "category", "location", "purchaseDate", "condition", "departmentId"];
+    // Department changes must use the transfer history endpoint.
+    const allowed = ["assetName", "category", "location", "purchaseDate", "condition"];
     const keys = Object.keys(req.body);
     if (!keys.length || keys.some((key) => !allowed.includes(key))) {
         return res.status(400).json({ success: false, message: "Provide valid asset fields to update.", data: null });
@@ -72,9 +73,6 @@ export const validateUpdateAsset = (req, res, next) => {
     }
     if (req.body.condition !== undefined && !ASSET_CONDITIONS.includes(req.body.condition)) {
         return res.status(400).json({ success: false, message: "Invalid asset condition.", data: null });
-    }
-    if (req.body.departmentId !== undefined && !positiveInteger(req.body.departmentId)) {
-        return res.status(400).json({ success: false, message: "departmentId must be a positive integer.", data: null });
     }
     if (req.body.assetName !== undefined && (typeof req.body.assetName !== "string" || !req.body.assetName.trim() || req.body.assetName.length > 100)) {
         return res.status(400).json({ success: false, message: "Invalid asset name.", data: null });

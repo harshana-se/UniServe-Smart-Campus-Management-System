@@ -50,6 +50,17 @@ export const validateMaintenanceRequest = (req, res, next) => {
         });
     }
 
+    // The design requires exactly one resource reference for a maintenance issue.
+    if (
+        facilityId !== undefined && facilityId !== "" &&
+        assetId !== undefined && assetId !== ""
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Please provide either a facility or an asset, not both."
+        });
+    }
+
     // Validate facility ID if provided.
     if (
         facilityId !== undefined &&
